@@ -27,24 +27,25 @@
   }
 
   function seedField() {
-    const starCount = Math.min(280, Math.floor((width * height) / 6500));
+    const starCount = Math.min(220, Math.floor((width * height) / 8000));
     stars = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 1.4 + 0.2,
-      base: Math.random() * 0.55 + 0.25,
+      r: Math.random() * 1.3 + 0.15,
+      base: Math.random() * 0.45 + 0.15,
       twinkle: Math.random() * Math.PI * 2,
-      speed: 0.6 + Math.random() * 1.8,
+      speed: 0.5 + Math.random() * 1.6,
+      spike: Math.random() > 0.94,
     }));
 
-    const dustCount = Math.min(70, Math.floor((width * height) / 22000));
+    const dustCount = Math.min(90, Math.floor((width * height) / 18000));
     dust = Array.from({ length: dustCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 1.8 + 0.4,
-      vx: (Math.random() - 0.5) * 0.18,
-      vy: (Math.random() - 0.5) * 0.18,
-      a: Math.random() * 0.35 + 0.08,
+      r: Math.random() * 1.6 + 0.3,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.16,
+      a: Math.random() * 0.28 + 0.05,
     }));
 
     shootingStars = [];
@@ -56,18 +57,17 @@
   }
 
   function spawnShootingStar() {
-    const fromTop = Math.random() > 0.35;
-    const x = fromTop ? Math.random() * width * 0.75 : -40;
-    const y = fromTop ? -30 : Math.random() * height * 0.45;
-    const speed = 8 + Math.random() * 5;
+    const x = Math.random() * width * 0.7;
+    const y = Math.random() * height * 0.35 - 20;
+    const speed = 10 + Math.random() * 6;
     shootingStars.push({
       x,
       y,
-      vx: speed,
-      vy: speed * (0.35 + Math.random() * 0.25),
+      vx: speed * (0.85 + Math.random() * 0.25),
+      vy: speed * (0.38 + Math.random() * 0.2),
       life: 0,
-      maxLife: 55 + Math.random() * 25,
-      len: 90 + Math.random() * 70,
+      maxLife: 42 + Math.random() * 28,
+      len: 120 + Math.random() * 90,
     });
   }
 
@@ -77,8 +77,20 @@
     for (const star of stars) {
       const twinkle = reduceMotion
         ? star.base
-        : star.base + Math.sin(now * 0.001 * star.speed + star.twinkle) * 0.35;
-      const alpha = Math.max(0.08, Math.min(1, twinkle));
+        : star.base + Math.sin(now * 0.001 * star.speed + star.twinkle) * 0.32;
+      const alpha = Math.max(0.05, Math.min(1, twinkle));
+
+      if (star.spike && alpha > 0.45) {
+        ctx.strokeStyle = `rgba(220,240,255,${alpha * 0.35})`;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(star.x - star.r * 5, star.y);
+        ctx.lineTo(star.x + star.r * 5, star.y);
+        ctx.moveTo(star.x, star.y - star.r * 5);
+        ctx.lineTo(star.x, star.y + star.r * 5);
+        ctx.stroke();
+      }
+
       ctx.beginPath();
       ctx.fillStyle = `rgba(255,255,255,${alpha})`;
       ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
@@ -95,7 +107,7 @@
         if (p.y > height + 10) p.y = -10;
       }
       ctx.beginPath();
-      ctx.fillStyle = `rgba(180,210,255,${p.a})`;
+      ctx.fillStyle = `rgba(190,215,255,${p.a})`;
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
     }
@@ -111,21 +123,22 @@
       s.x += s.vx;
       s.y += s.vy;
       const fade = 1 - s.life / s.maxLife;
-      const x2 = s.x - s.vx * (s.len / 10);
-      const y2 = s.y - s.vy * (s.len / 10);
+      const x2 = s.x - (s.vx / Math.hypot(s.vx, s.vy)) * s.len;
+      const y2 = s.y - (s.vy / Math.hypot(s.vx, s.vy)) * s.len;
       const grad = ctx.createLinearGradient(s.x, s.y, x2, y2);
-      grad.addColorStop(0, `rgba(255,255,255,${0.95 * fade})`);
-      grad.addColorStop(0.25, `rgba(180,230,255,${0.55 * fade})`);
+      grad.addColorStop(0, `rgba(255,255,255,${0.98 * fade})`);
+      grad.addColorStop(0.2, `rgba(190,230,255,${0.65 * fade})`);
       grad.addColorStop(1, "rgba(255,255,255,0)");
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(s.x, s.y);
       ctx.lineTo(x2, y2);
       ctx.stroke();
       ctx.beginPath();
       ctx.fillStyle = `rgba(255,255,255,${fade})`;
-      ctx.arc(s.x, s.y, 1.6, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, 1.8, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -141,6 +154,5 @@
   window.addEventListener("resize", resize);
   resize();
   raf = requestAnimationFrame(draw);
-
   window.addEventListener("beforeunload", () => cancelAnimationFrame(raf));
 })();
