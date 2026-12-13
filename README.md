@@ -24,10 +24,10 @@ pip install -r requirements.txt
 4. Copy the example env file and add your YouTube Data API key:
 
 ```bash
-copy .env.example .env
+cp .env.example .env
 ```
 
-Edit `.env` and set `YOUTUBE_API_KEY`.
+In Windows Command Prompt use `copy .env.example .env`. Edit `.env` and set `YOUTUBE_API_KEY`.
 
 5. Run the app locally:
 
@@ -61,6 +61,10 @@ Never commit real API keys. `.env` is gitignored.
 ## Usage
 
 Search for a creator, SMP, or build type (for example `DrDonut SMP kelp farm`). Results show title, detected category, creator, and a watch link.
+
+## Contributing
+
+For category changes, include sample titles, the expected labels and one ambiguous example. Check `detect_category` in [app.py](app.py) and confirm the results page still links to the right video. Never share your API key.
 
 ## License
 
